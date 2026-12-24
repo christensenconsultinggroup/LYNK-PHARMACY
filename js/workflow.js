@@ -63,7 +63,7 @@ function drawRx(force){const r=S.rxs[openRx];if(!r){if($('dlg-rx').open)$('dlg-r
   if(r.status==='verified')f.push(B('cancel','Cancel Rx','d'),B('back','Back to verify'),B('label','Print label'),B('fill','Complete fill','p','fill'));
   if(r.status==='check')f.push(B('reject','Send back to fill','d','check'),B('label','Reprint label'),B('approve','Approve & release','p','check'));
   if(r.status==='ready')f.push(B('rts','Return to stock','d'),B('label','Reprint label'),B('deliver',r.delivery?'Cancel delivery':'Send by delivery'),`<a class="btn p" href="#counter" style="text-decoration:none;display:flex;align-items:center">Go to counter</a>`);
-  if(r.status==='picked'){f.push(B('label','Reprint label'),B('receipt','Receipt'));if(num(r.refills)>0)f.push(B('xfer','Transfer out'),B('refill',`Refill (${r.refills} left)`,'p'));else f.push(B('renew','Request renewal','p'));if(r.owing&&!r.owingDone)f.push(B('owe','Fill owing','p'))}
+  if(r.status==='picked'){f.push(B('label','Reprint label'),B('receipt','Receipt'),B('rxinv','Invoice'));if(num(r.refills)>0)f.push(B('xfer','Transfer out'),B('refill',`Refill (${r.refills} left)`,'p'));else f.push(B('renew','Request renewal','p'));if(r.owing&&!r.owingDone)f.push(B('owe','Fill owing','p'))}
   $('rx-f').innerHTML=f.join('');
 }
 function doRefill(r,src){const sib=list('rxs').filter(x=>x.num===r.num&&!x.owingOf);const latest=sib.sort((a,b)=>num(b.fill)-num(a.fill))[0]||r;
@@ -93,6 +93,7 @@ async function rxAction(a){const r={...S.rxs[openRx]};const d=D(r.drugId);const 
   else if(a==='edit'){$('dlg-rx').close();editRx(r);return}
   else if(a==='label'){await printLabels([r]);return}
   else if(a==='leaflet'){const ref=refFor(d);if(!ref){toast('This drug is not in the drug database yet: add it there first');return}const bl=leafletPDF(ref,r);if(bl)saveFile(`info-${r.num}.pdf`,bl,'Patient info sheet saved');return}
+  else if(a==='rxinv'){ACT.rxinv(r.id);return}
   else if(a==='receipt'){const bl=receiptPDF([r],r.paidBy||'—');if(bl)saveFile(`receipt-${rxNo(r)}.pdf`,bl,'Receipt saved');return}
   else if(a==='renew'){requestRenewal(r);return}
   else if(a==='xfer'){transferOut(r);return}
